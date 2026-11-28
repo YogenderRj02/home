@@ -2,10 +2,18 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ghar Khata — Kharcha Manager</title>
+<meta name="theme-color" content="#10412F">
+<meta name="description" content="Ghar ke kharche, aamdani, majdoor aur udhaar ka hisaab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ghar Khata">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <style>
   :root{
@@ -349,12 +357,170 @@
   .stat-card.clickable{cursor:pointer;}
   .name-link{cursor:pointer;text-decoration:underline dotted;}
 </style>
+<style>
+/* ===== Naya theme (purane styles ke upar) ===== */
+:root{
+  --paper:#FFFFFF; --paper-2:#EEF2EC; --ink:#16241D; --ink-soft:#4D5F55; --muted:#6F8077;
+  --indigo:#10412F; --indigo-2:#1B6B4A; --indigo-3:#2A8A61;
+  --mustard:#F2B035; --mustard-soft:#FFE3A6; --terracotta:#C9453A; --leaf:#1E8A55;
+  --line:#E1E7E0; --line-dark:#CBD6CD; --wallpaper:#F4F6F1;
+  --bubble-sent:#fff; --bubble-recv:#fff; --radius:18px;
+  --shadow:0 1px 2px rgba(16,65,47,.06), 0 6px 20px rgba(16,65,47,.06);
+}
+body{ font-family:'Mukta',system-ui,sans-serif; background:var(--wallpaper); line-height:1.45; }
+h1,h2,h3,.display,.section-title,.brand .name{ font-family:'Baloo 2','Mukta',sans-serif; }
+input,select,textarea,button,.btn,.field input,.field select{ font-family:'Mukta',system-ui,sans-serif; }
+.mono,.stat-card .amt,.txn-amt{ font-family:'Baloo 2','Mukta',sans-serif; font-variant-numeric:tabular-nums; }
+.auth-eyebrow,.nav-label,.who-role,.brand .name small,.topbar .date-eyebrow,.stat-card .lbl,.section-title .tag,.badge,.due-badge{ font-family:'Mukta',sans-serif; }
+::-webkit-scrollbar-thumb{ background:#BCCBC0; border:2px solid var(--wallpaper); }
+.ic-svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+button:focus-visible,a:focus-visible,[onclick]:focus-visible{ outline:3px solid var(--mustard); outline-offset:2px; }
+
+.btn{ border-radius:12px; box-shadow:none; font-size:15px; }
+.btn:hover{ box-shadow:none; }
+.btn-primary{ background:var(--indigo); color:#fff; }
+.btn-mustard{ background:var(--mustard); color:#3B2A00; }
+.btn-mustard:hover{ background:#E5A226; }
+.btn-outline{ border:1.5px solid var(--line-dark); background:#fff; }
+.field input,.field select,textarea,select,.filters input,.filters select,.inline-add input,.ld-edit input{ background-color:#FBFCFA; border-radius:12px; border:1.5px solid var(--line-dark); }
+.field input:focus,.inline-add input:focus,.filters input:focus,select:focus,textarea:focus{ border-color:var(--indigo-2); box-shadow:0 0 0 3px rgba(27,107,74,.15); outline:none; }
+
+/* Auth / pending */
+#authScreen,#pendingScreen{ background:radial-gradient(120% 70% at 50% 0%, #1B6B4A 0%, #10412F 55%, #0B2E21 100%); }
+#authScreen{ flex-direction:column; gap:16px; }
+.auth-card,.pending-card{ border-radius:24px; box-shadow:0 24px 60px rgba(0,0,0,.3); }
+.auth-card::before{ display:none; }
+.auth-logo{ width:64px; height:64px; border-radius:16px; display:block; margin-bottom:14px; }
+.auth-eyebrow{ color:var(--indigo-2); letter-spacing:.04em; text-transform:none; font-size:13px; }
+.auth-card .install-btn{ width:100%; max-width:420px; }
+
+/* Sidebar */
+.sidebar{ width:244px; background:var(--indigo); color:#fff; overflow-y:auto; }
+.main{ margin-left:244px; }
+.brand .mark{ background:url(icons/icon-192.png) center/cover; font-size:0; width:40px; height:40px; border-radius:11px; transform:none; box-shadow:none; }
+.nav-label{ color:rgba(255,255,255,.55); }
+.nav-item{ color:rgba(255,255,255,.8); border-radius:12px; font-size:15px; }
+.nav-item .ic{ width:22px; display:flex; }
+.nav-item.active{ background:#fff; color:var(--indigo); }
+.nav-item.active:hover{ background:#fff; }
+.nav-item.active::before{ display:none; }
+.sidebar-foot .btn-outline,.sidebar-foot .btn-ghost{ background:transparent; color:#fff; }
+.avatar{ box-shadow:none; }
+
+/* Topbar */
+.topbar{ border-bottom:none; padding-bottom:0; margin-bottom:20px; }
+.topbar h1{ color:var(--ink); font-size:28px; line-height:1.2; }
+.topbar .date-eyebrow{ color:var(--muted); letter-spacing:0; font-size:13px; margin-bottom:0; }
+.quick-actions .btn-expense{ background:var(--terracotta); color:#fff; }
+.quick-actions .btn-income{ background:var(--leaf); color:#fff; }
+
+/* Cards */
+.card{ box-shadow:var(--shadow); border:1px solid var(--line); min-width:0; }
+.card:hover{ box-shadow:var(--shadow); transform:none; }
+.stat-card.clickable:hover{ border-color:var(--indigo-3); }
+.grid > *{ min-width:0; }
+.stat-card::after{ display:none; }
+.stat-card .lbl{ text-transform:none; letter-spacing:0; font-size:13.5px; font-weight:600; line-height:1.3; min-height:36px; align-items:flex-start; margin-bottom:4px; }
+.stat-card .amt{ color:var(--indigo); font-size:28px; line-height:1.2; }
+.stat-card .amt.expense{ color:var(--terracotta); }
+.stat-card .amt.income{ color:var(--leaf); }
+.stat-card .seal{ border:none !important; transform:none; border-radius:12px; width:36px; height:36px; background:var(--paper-2); opacity:1; top:14px; right:14px; }
+.card.balance-card{ background:linear-gradient(135deg,#10412F,#1B6B4A); border:none; color:#fff; }
+.balance-card .lbl,.balance-card .delta{ color:rgba(255,255,255,.78); }
+.balance-card .amt,.balance-card .amt.income{ color:#fff; }
+.balance-card .amt.expense{ color:#FFB4A8; }
+.balance-card .seal{ background:rgba(255,255,255,.14); color:var(--mustard-soft) !important; }
+.section-title{ border-bottom:none; padding-bottom:0; color:var(--ink); font-size:19px; }
+.section-title::before{ display:none; }
+.section-title .tag{ background:var(--paper-2); padding:2px 10px; border-radius:20px; font-size:12px; }
+
+/* Lists */
+.txn-row,.txn-row:has(.txn-ic.income){ background:#fff; border-radius:0; box-shadow:none; border-bottom:1px solid var(--line); margin:0; padding:12px 0; flex-wrap:nowrap; }
+.txn-row:hover{ box-shadow:none; transform:none; }
+.txn-row.ld-edit{ flex-wrap:wrap; }
+.txn-ic{ border-radius:12px; width:40px; height:40px; box-shadow:none; }
+.txn-ic.income{ background:#DDF1E4; }
+.txn-mid{ min-width:0; }
+.txn-actions{ flex-shrink:0; }
+.txn-action-btn{ min-width:32px; min-height:36px; opacity:.7; }
+.member-row,.labor-row{ border-bottom:1px solid var(--line); }
+.farm-hero,.farm-hero[style]{ background:#E3EFE4 !important; color:var(--indigo); border:1px solid #CFE0D2; }
+.farm-hero h2{ color:var(--indigo); }
+.farm-hero p{ color:var(--ink-soft); }
+.toggle-row{ border-radius:14px; box-shadow:none; background:#E5EBE3; }
+.toggle-btn{ border-radius:11px; display:flex; align-items:center; justify-content:center; line-height:1.25; }
+.toggle-btn.active-generic{ box-shadow:none; color:#fff; }
+.mem-bar{ background:var(--indigo-3); }
+.modal{ border-top:none; border-radius:22px; }
+.toast{ border-left:none; border-radius:14px; background:#16241D; color:#fff; }
+
+/* Install */
+.install-btn{ display:none; background:var(--mustard); color:#3B2A00; }
+.can-install .install-btn{ display:inline-flex; }
+.sidebar .install-btn{ width:100%; margin-bottom:8px; flex-shrink:0; }
+.install-banner{ display:none; align-items:center; gap:12px; background:#FFF4D9; border:1px solid #F4D58A; border-radius:16px; padding:12px 14px; margin-bottom:16px; }
+.install-banner img{ width:44px; height:44px; border-radius:11px; }
+.install-banner div{ flex:1; min-width:0; font-size:13.5px; line-height:1.35; }
+.install-banner b{ display:block; font-size:15px; }
+.install-help ol{ padding-left:20px; line-height:1.8; margin:0 0 18px; }
+
+.more-sheet,.more-backdrop{ display:none; }
+
+@media(max-width:800px){
+  .main{ margin-left:0; padding:calc(16px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom)); }
+  .can-install.show-banner .install-banner{ display:flex; }
+  .bottom-nav{ display:block; background:#fff; border-top:1px solid var(--line); box-shadow:0 -4px 20px rgba(16,65,47,.08); backdrop-filter:none; }
+  .bn-bar{ display:grid; grid-template-columns:repeat(5,1fr); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .bn-item{ color:var(--muted); min-width:0; padding:4px 0; gap:2px; border-radius:12px; background:none; }
+  .bn-item .bn-ic{ display:flex; padding:3px 14px; border-radius:20px; }
+  .bn-item .bn-lbl{ font-size:11.5px; font-family:'Mukta',sans-serif; }
+  .bn-item.active{ color:var(--indigo); background:none; }
+  .bn-item.active::before{ display:none; }
+  .bn-item.active .bn-ic{ background:#D8ECDD; transform:none; }
+  .bottom-nav:has(.more-sheet .bn-item.active) #moreBtn{ color:var(--indigo); }
+  .bottom-nav:has(.more-sheet .bn-item.active) #moreBtn .bn-ic{ background:#D8ECDD; }
+  .more-open .more-backdrop{ display:block; position:fixed; inset:0; background:rgba(10,30,20,.45); z-index:-1; }
+  .more-open .more-sheet{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; position:absolute; left:0; right:0; bottom:100%; background:#fff; border-radius:22px 22px 0 0; padding:18px 12px 12px; border-bottom:1px solid var(--line); }
+  .more-sheet .bn-item{ padding:10px 0; }
+  .more-sheet .install-btn{ display:none; }
+  .can-install .more-sheet .install-btn{ display:flex; background:#FFF4D9; color:#6B4A00; }
+  .toast{ bottom:calc(86px + env(safe-area-inset-bottom)); }
+}
+@media(max-width:560px){
+  .main{ padding-left:12px; padding-right:12px; }
+  .topbar h1{ font-size:24px; }
+  .quick-actions .btn{ font-size:14px; }
+  .quick-actions .btn-csv{ flex:0 0 auto; padding:10px 14px; }
+  .grid-4{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .card{ padding:14px; }
+  .stat-card .amt{ font-size:22px; }
+  .stat-card .seal{ display:none; }
+  .stat-card .lbl{ padding-right:0; }
+  #tab-dashboard .balance-card{ grid-column:1/-1; order:-1; }
+  #tab-dashboard .balance-card .amt{ font-size:34px; }
+  #tab-dashboard .balance-card .lbl{ min-height:0; }
+  #farmDashSummary{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .modal{ border-radius:22px 22px 0 0; }
+}
+@media(max-width:380px){ .grid-4{ grid-template-columns:repeat(2,minmax(0,1fr)); } .stat-card .amt{ font-size:19px; } }
+@media(prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+.main{ flex:1; min-width:0; }
+.filters input{ max-width:100%; }
+@media(max-width:560px){
+  .filters{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .filters select,.filters input{ width:100%; min-width:0; }
+  #tab-dashboard .grid-4 > .card:last-child{ grid-column:1/-1; }
+  #tab-dashboard .grid-4 > .card:last-child .lbl{ min-height:0; }
+}
+</style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4a2 2 0 012-2h12v17H7a2 2 0 00-2 2zM5 21a2 2 0 002 1h12v-3M9 7h6M9 11h6"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-wheat" viewBox="0 0 24 24"><path d="M12 22V8M12 8c-3 0-4-3-4-5 3 0 4 2 4 5zm0 0c3 0 4-3 4-5-3 0-4 2-4 5zM12 14c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5zM12 20c-4 0-5-3-5-5 3 0 5 2 5 5zm0 0c4 0 5-3 5-5-3 0-5 2-5 5z"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.500 8 7"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9zM8 8h.01"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.100 2.100M19.100 4.900L17 7M7 17l-2.100 2.100"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13M7 11l5 5 5-5M5 21h14"/></symbol></svg>
 
 <!-- AUTH SCREEN -->
 <div id="authScreen">
   <div class="auth-card">
+    <img class="auth-logo" src="icons/icon-192.png" alt="">
     <div class="auth-eyebrow">Ghar Khata &middot; Parivarik Kharcha Register</div>
     <h1 id="authTitle">Khata Kholiye</h1>
     <p class="sub" id="authSub">Ghar ke sabhi kharche aur aamdani ek jagah — sign in karke shuru karein.</p>
@@ -389,6 +555,7 @@
       <div class="auth-switch">Pehle se khata hai? <a onclick="switchAuth('login')">Login karein</a></div>
     </div>
   </div>
+  <button class="btn install-btn" onclick="installApp()"><svg class="ic-svg" aria-hidden="true"><use href="#i-down"/></svg> Mobile Me App Install Karein</button>
 </div>
 
 <!-- PENDING SCREEN -->
@@ -411,21 +578,22 @@
 
     <div class="nav-group">
       <div class="nav-label">Mukhya</div>
-      <div class="nav-item active" data-tab="dashboard" title="Dashboard" onclick="showTab('dashboard')"><span class="ic">📊</span><span class="lbl">Dashboard</span></div>
-      <div class="nav-item" data-tab="transactions" title="Sab Transactions" onclick="showTab('transactions')"><span class="ic">📒</span><span class="lbl">Sab Transactions</span></div>
-      <div class="nav-item" data-tab="budget" title="Budget" onclick="showTab('budget')"><span class="ic">🎯</span><span class="lbl">Budget</span></div>
-      <div class="nav-item" data-tab="farm" title="Kheti Mazdoor" onclick="showTab('farm')"><span class="ic">🌾</span><span class="lbl">Kheti Mazdoor</span></div>
-      <div class="nav-item" data-tab="majdoorlist" title="Majdoor List" onclick="showTab('majdoorlist')"><span class="ic">🧑‍🌾</span><span class="lbl">Majdoor List</span></div>
-      <div class="nav-item" data-tab="loans" title="Udhaar Khata" onclick="showTab('loans')"><span class="ic">🤝</span><span class="lbl">Udhaar Khata</span></div>
+      <div class="nav-item active" data-tab="dashboard" title="Dashboard" onclick="showTab('dashboard')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-home"/></svg></span><span class="lbl">Dashboard</span></div>
+      <div class="nav-item" data-tab="transactions" title="Sab Transactions" onclick="showTab('transactions')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-book"/></svg></span><span class="lbl">Sab Transactions</span></div>
+      <div class="nav-item" data-tab="budget" title="Budget" onclick="showTab('budget')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-target"/></svg></span><span class="lbl">Budget</span></div>
+      <div class="nav-item" data-tab="farm" title="Kheti Mazdoor" onclick="showTab('farm')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-wheat"/></svg></span><span class="lbl">Kheti Mazdoor</span></div>
+      <div class="nav-item" data-tab="majdoorlist" title="Majdoor List" onclick="showTab('majdoorlist')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-people"/></svg></span><span class="lbl">Majdoor List</span></div>
+      <div class="nav-item" data-tab="loans" title="Udhaar Khata" onclick="showTab('loans')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-swap"/></svg></span><span class="lbl">Udhaar Khata</span></div>
     </div>
 
     <div class="nav-group" id="adminNavGroup" style="display:none;">
       <div class="nav-label">Admin</div>
-      <div class="nav-item" data-tab="members" title="Members" onclick="showTab('members')"><span class="ic">👨‍👩‍👧</span><span class="lbl">Members</span></div>
-      <div class="nav-item" data-tab="categories" title="Categories" onclick="showTab('categories')"><span class="ic">🏷️</span><span class="lbl">Categories</span></div>
+      <div class="nav-item" data-tab="members" title="Members" onclick="showTab('members')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-user"/></svg></span><span class="lbl">Members</span></div>
+      <div class="nav-item" data-tab="categories" title="Categories" onclick="showTab('categories')"><span class="ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-tag"/></svg></span><span class="lbl">Categories</span></div>
     </div>
 
     <div class="sidebar-foot">
+<button class="btn btn-sm install-btn" onclick="installApp()"><svg class="ic-svg" aria-hidden="true"><use href="#i-down"/></svg> App Install Karein</button>
       <div class="who" onclick="openAccountModal()" title="Mera Khata / Password Badlein" style="cursor:pointer;">
         <div class="avatar" id="sideAvatar">?</div>
         <div>
@@ -439,15 +607,21 @@
   </div>
 
   <div class="main">
+    <div class="install-banner">
+      <img src="icons/icon-192.png" alt="">
+      <div><b>Ghar Khata App</b>Phone ki home screen par jodein</div>
+      <button class="btn btn-mustard btn-sm" onclick="installApp()">Install</button>
+      <button class="btn btn-ghost btn-sm" aria-label="Band karein" onclick="dismissBanner()">✕</button>
+    </div>
     <div class="topbar">
       <div>
         <div class="date-eyebrow" id="topDate">—</div>
         <h1 id="topTitle">Dashboard</h1>
       </div>
       <div class="quick-actions">
-        <button class="btn btn-outline" onclick="exportCSV()">⬇ CSV</button>
-        <button class="btn btn-mustard" onclick="openTxnModal('expense')">+ Kharcha</button>
-        <button class="btn" style="background:var(--leaf); color:#fff;" onclick="openTxnModal('income')">+ Aamdani</button>
+        <button class="btn btn-outline btn-csv" onclick="exportCSV()">⬇ CSV</button>
+        <button class="btn btn-expense" onclick="openTxnModal('expense')">+ Kharcha</button>
+        <button class="btn btn-income" onclick="openTxnModal('income')">+ Aamdani</button>
       </div>
     </div>
 
@@ -466,7 +640,7 @@
           <div class="amt income mono" id="statThisIncome">₹0</div>
           <div class="delta" id="statIncomeDelta">—</div>
         </div>
-        <div class="card stat-card">
+        <div class="card stat-card balance-card">
           <div class="seal" style="border-color:var(--indigo); color:var(--indigo);">⚖</div>
           <div class="lbl">Bacha Hua Balance</div>
           <div class="amt mono" id="statBalance">₹0</div>
@@ -824,21 +998,11 @@
   </div>
 
   <!-- BOTTOM NAV (mobile) -->
-  <nav class="bottom-nav">
-    <div class="bn-scroll">
-      <button class="bn-item active" data-tab="dashboard" onclick="showTab('dashboard')"><span class="bn-ic">📊</span><span class="bn-lbl">Dashboard</span></button>
-      <button class="bn-item" data-tab="transactions" onclick="showTab('transactions')"><span class="bn-ic">📒</span><span class="bn-lbl">Transactions</span></button>
-      <button class="bn-item" data-tab="budget" onclick="showTab('budget')"><span class="bn-ic">🎯</span><span class="bn-lbl">Budget</span></button>
-      <button class="bn-item" data-tab="farm" onclick="showTab('farm')"><span class="bn-ic">🌾</span><span class="bn-lbl">Kheti</span></button>
-      <button class="bn-item" data-tab="majdoorlist" onclick="showTab('majdoorlist')"><span class="bn-ic">🧑‍🌾</span><span class="bn-lbl">Majdoor</span></button>
-      <button class="bn-item" data-tab="loans" onclick="showTab('loans')"><span class="bn-ic">🤝</span><span class="bn-lbl">Udhaar</span></button>
-      <button class="bn-item admin-only" data-tab="members" onclick="showTab('members')" style="display:none;"><span class="bn-ic">👨‍👩‍👧</span><span class="bn-lbl">Members</span></button>
-      <button class="bn-item admin-only" data-tab="categories" onclick="showTab('categories')" style="display:none;"><span class="bn-ic">🏷️</span><span class="bn-lbl">Categories</span></button>
-      <div class="bn-divider"></div>
-      <button class="bn-item" onclick="openAccountModal()"><span class="bn-ic">⚙️</span><span class="bn-lbl">Khata</span></button>
-      <button class="bn-item" onclick="doLogout()"><span class="bn-ic">🚪</span><span class="bn-lbl">Logout</span></button>
-    </div>
-  </nav>
+  <nav class="bottom-nav" id="bottomNav">
+<div class="more-backdrop"></div>
+<div class="more-sheet"><button class="bn-item" data-tab="budget" onclick="showTab('budget')"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-target"/></svg></span><span class="bn-lbl">Budget</span></button><button class="bn-item" data-tab="majdoorlist" onclick="showTab('majdoorlist')"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-people"/></svg></span><span class="bn-lbl">Majdoor</span></button><button class="bn-item admin-only" data-tab="members" onclick="showTab('members')" style="display:none;"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-user"/></svg></span><span class="bn-lbl">Members</span></button><button class="bn-item admin-only" data-tab="categories" onclick="showTab('categories')" style="display:none;"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-tag"/></svg></span><span class="bn-lbl">Categories</span></button><button class="bn-item" onclick="openAccountModal()"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-gear"/></svg></span><span class="bn-lbl">Mera Khata</span></button><button class="bn-item install-btn" onclick="installApp()"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-down"/></svg></span><span class="bn-lbl">App Install</span></button><button class="bn-item" onclick="doLogout()"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-out"/></svg></span><span class="bn-lbl">Logout</span></button></div>
+<div class="bn-bar"><button class="bn-item active" data-tab="dashboard" onclick="showTab('dashboard')"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-home"/></svg></span><span class="bn-lbl">Home</span></button><button class="bn-item" data-tab="transactions" onclick="showTab('transactions')"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-book"/></svg></span><span class="bn-lbl">Hisaab</span></button><button class="bn-item" data-tab="farm" onclick="showTab('farm')"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-wheat"/></svg></span><span class="bn-lbl">Kheti</span></button><button class="bn-item" data-tab="loans" onclick="showTab('loans')"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-swap"/></svg></span><span class="bn-lbl">Udhaar</span></button><button class="bn-item" onclick="toggleMore()" id="moreBtn"><span class="bn-ic"><svg class="ic-svg" aria-hidden="true"><use href="#i-more"/></svg></span><span class="bn-lbl">Aur</span></button></div>
+</nav>
 </div>
 
 <!-- TXN MODAL -->
@@ -950,7 +1114,56 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="modal-bg" id="installHelpBg">
+  <div class="modal install-help" style="max-width:400px;">
+    <h2>App Install Kaise Karein</h2>
+    <ol id="installSteps"></ol>
+    <button class="btn btn-primary" onclick="document.getElementById('installHelpBg').style.display='none'">Samajh Gaya</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ---------- App Install (PWA) ----------
+(function(){
+  var root = document.documentElement, deferred = null;
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var hidden = false;
+  try{ hidden = localStorage.getItem('gk-banner')==='off'; }catch(e){}
+  if(!standalone){ root.classList.add('can-install'); if(!hidden) root.classList.add('show-banner'); }
+
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function(){ deferred=null; root.classList.remove('can-install'); });
+
+  window.installApp = async function(){
+    if(deferred){
+      var p = deferred; deferred = null;
+      p.prompt(); await p.userChoice; return;
+    }
+    var steps = ios
+      ? ['Is page ko <b>Safari</b> me kholein','Neeche <b>Share</b> button dabayein','<b>Add to Home Screen</b> chunein','<b>Add</b> dabayein']
+      : ['Is page ko <b>Chrome</b> me kholein','Upar <b>⋮</b> menu dabayein','<b>Install app</b> ya <b>Add to Home screen</b> chunein','<b>Install</b> dabayein'];
+    document.getElementById('installSteps').innerHTML = steps.map(function(t){ return '<li>'+t+'</li>'; }).join('');
+    document.getElementById('installHelpBg').style.display = 'flex';
+  };
+  window.dismissBanner = function(){
+    root.classList.remove('show-banner');
+    try{ localStorage.setItem('gk-banner','off'); }catch(e){}
+  };
+
+  var nav = document.getElementById('bottomNav');
+  window.toggleMore = function(){ nav.classList.toggle('more-open'); };
+  nav.addEventListener('click', function(e){
+    if(!e.target.closest('#moreBtn')) nav.classList.remove('more-open');
+  });
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1487,20 +1700,20 @@ function renderDashboard(){
   trendChartObj = new Chart(trendCtx, {
     type:'line',
     data:{ labels, datasets:[
-      {label:'Kharcha', data:expVals, borderColor:'#B3452E', backgroundColor:'rgba(179,69,46,0.12)', tension:0.35, fill:true},
-      {label:'Aamdani', data:incVals, borderColor:'#4C7A5A', backgroundColor:'rgba(76,122,90,0.12)', tension:0.35, fill:true}
+      {label:'Kharcha', data:expVals, borderColor:'#C9453A', backgroundColor:'rgba(201,69,58,0.10)', tension:0.35, fill:true},
+      {label:'Aamdani', data:incVals, borderColor:'#1E8A55', backgroundColor:'rgba(30,138,85,0.10)', tension:0.35, fill:true}
     ]},
-    options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{position:'bottom', labels:{font:{family:'Work Sans'}}}}, scales:{y:{ticks:{callback:v=>'₹'+v}}} }
+    options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{position:'bottom', labels:{font:{family:'Mukta'}}}}, scales:{y:{ticks:{callback:v=>'₹'+v}}} }
   });
 
   const catCtx = document.getElementById('catChart');
   if(catChartObj) catChartObj.destroy();
   const catEntries = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
-  const palette = ['#22304A','#D9A441','#B3452E','#4C7A5A','#3A5480','#8A8272','#6B4A0E','#7C9885'];
+  const palette = ['#10412F','#F2B035','#C9453A','#2A8A61','#3B6EA8','#8C6BB1','#9A6A1F','#8FA79A'];
   catChartObj = new Chart(catCtx, {
     type:'doughnut',
-    data:{ labels: catEntries.map(e=>e[0]), datasets:[{ data: catEntries.map(e=>e[1]), backgroundColor: palette, borderWidth:2, borderColor:'#F6F1E2' }] },
-    options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{position:'bottom', labels:{boxWidth:12, font:{family:'Work Sans', size:11}}}} }
+    data:{ labels: catEntries.map(e=>e[0]), datasets:[{ data: catEntries.map(e=>e[1]), backgroundColor: palette, borderWidth:2, borderColor:'#FFFFFF' }] },
+    options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{position:'bottom', labels:{boxWidth:12, font:{family:'Mukta', size:12}}}} }
   });
 }
 
